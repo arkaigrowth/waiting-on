@@ -1,0 +1,8 @@
+{"timestamp":"2026-07-07T06:45:00.000Z","type":"session_meta","payload":{"id":"codex-sess-demo","cwd":"/Users/example/AI/codex-repo","originator":"Codex CLI","cli_version":"0.0.0","git":{"branch":"work"},"model":"gpt-demo"}}
+{"timestamp":"2026-07-07T06:45:01.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"# AGENTS.md instructions for /Users/example\n<INSTRUCTIONS>do things</INSTRUCTIONS>"}]}}
+{"timestamp":"2026-07-07T06:46:00.000Z","type":"event_msg","payload":{"type":"user_message","message":"Set up the deployment script and confirm the target region with me."}}
+{"timestamp":"2026-07-07T06:47:00.000Z","type":"response_item","payload":{"type":"function_call","name":"shell","arguments":"{\"command\":\"ls\"}"}}
+{"timestamp":"2026-07-07T06:47:30.000Z","type":"response_item","payload":{"type":"function_call_output","output":"deploy.sh"}}
+{"timestamp":"2026-07-07T07:00:00.000Z","type":"event_msg","payload":{"type":"agent_message","message":"I found deploy.sh. Which region should I target for the rollout? Please confirm before I proceed."}}
+{"timestamp":"2026-07-07T07:00:00.100Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"I found deploy.sh. Which region should I target for the rollout? Please confirm before I proceed."}]}}
+{"timestamp":"2026-07-07T07:00:00.200Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"t1","last_agent_message":"I found deploy.sh. Which region should I target for the rollout? Please confirm before I proceed."}}

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Live open-loops pane for cmux (or any terminal).
+#
+# Every interval it refreshes agent-thread loops (fast, local) and re-renders the
+# pane. Email refresh is opt-in (network + auth): set TW_EMAIL_EVERY to refresh
+# email every Nth cycle. The tenant profile comes from WAITING_ON_PROFILE.
+#
+# Usage:
+#   WAITING_ON_PROFILE=bare bin/waiting-on-watch            # 180s, agent-only
+#   WAITING_ON_PROFILE=acme bin/waiting-on-watch 120      # 120s
+#   TW_EMAIL_EVERY=10 bin/waiting-on-watch 180 --width 72    # email every 10 cycles
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TW="$ROOT/waiting-on"
+
+INTERVAL="${1:-180}"
+shift || true            # remaining args pass through to `pane` (e.g. --width 72)
+PANE_ARGS=("$@")
+if [[ ${#PANE_ARGS[@]} -eq 0 ]]; then
+  PANE_ARGS=(--them)
+fi
+
+EMAIL_EVERY="${TW_EMAIL_EVERY:-0}"      # 0 = never refresh email in the loop
+EMAIL_DAYS="${TW_EMAIL_DAYS:-14}"
+MAX_AGE_DAYS="${TW_MAX_AGE_DAYS:-14}"
+cycle=0
+
+while true; do
+  "$TW" refresh-agents --max-age-days "$MAX_AGE_DAYS" >/dev/null 2>&1 || true
+  "$TW" refresh-voice >/dev/null 2>&1 || true
+  if [[ "$EMAIL_EVERY" -gt 0 ]] && (( cycle % EMAIL_EVERY == 0 )); then
+    "$TW" refresh --account all --days "$EMAIL_DAYS" >/dev/null 2>&1 || true
+  fi
+  clear
+  "$TW" pane "${PANE_ARGS[@]}"
+  cycle=$((cycle + 1))
+  sleep "$INTERVAL"
+done

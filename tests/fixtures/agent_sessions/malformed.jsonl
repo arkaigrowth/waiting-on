@@ -1,0 +1,4 @@
+{ this line is not valid json at all >>>
+{"type":"user","sessionId":"sess-malformed","cwd":"/Users/example/AI/demo-repo","gitBranch":"main","isSidechain":false,"timestamp":"2026-07-07T06:30:00.000Z","message":{"role":"user","content":"Draft the API contract, ask me before finalizing."}}
+not-json-either
+{"type":"assistant","sessionId":"sess-malformed","cwd":"/Users/example/AI/demo-repo","gitBranch":"main","isSidechain":false,"timestamp":"2026-07-07T06:35:00.000Z","message":{"role":"assistant","model":"claude-demo","stop_reason":"tool_use","content":[{"type":"tool_use","id":"tu_plan","name":"ExitPlanMode","input":{"plan":"1. define schema 2. write adapter"}}]}}

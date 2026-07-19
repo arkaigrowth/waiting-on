@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+
+pick_python() {
+  if [[ -n "${WAITING_ON_PYTHON:-}" ]]; then
+    printf '%s\n' "$WAITING_ON_PYTHON"
+    return
+  fi
+
+  local candidate
+  for candidate in python3.14 python3.13 python3.12 python3.11 python3; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      printf '%s\n' "$candidate"
+      return
+    fi
+  done
+}
+
+PYTHON_BIN="$(pick_python || true)"
+
+if [[ -z "$PYTHON_BIN" ]]; then
+  echo "waiting-on: Python 3.11+ is required, but no python3 executable was found." >&2
+  exit 1
+fi
+
+if ! "$PYTHON_BIN" - <<'PY' >/dev/null 2>&1; then
+import sys
+
+if sys.version_info < (3, 11):
+    raise SystemExit(1)
+PY
+  version="$("$PYTHON_BIN" --version 2>&1 || true)"
+  echo "waiting-on: Python 3.11+ is required; $PYTHON_BIN is ${version:-not runnable}." >&2
+  echo "waiting-on: set WAITING_ON_PYTHON=/path/to/python3.14 or install Python 3.11+." >&2
+  exit 1
+fi
+
+exec "$PYTHON_BIN" -m waiting_on.cli "$@"

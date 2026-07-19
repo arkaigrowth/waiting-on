@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# waiting-on-cmux-board -- one cmux workspace, one glance pane per domain.
+#
+# Spawns a "📊 waiting-on board" workspace split into N columns, each running
+# a live `waiting-on-watch` for one domain of the bare profile
+# (default: personal work clients). Read/tune-only -- no mutating verbs.
+#
+# Usage:
+#   bin/waiting-on-cmux-board                  # personal work clients
+#   bin/waiting-on-cmux-board personal work   # a custom subset / order
+#   TW_BOARD_INTERVAL=120 TW_BOARD_WIDTH=68 bin/waiting-on-cmux-board
+#
+# acme is tenant-walled -- NOT part of the bare board. For a acme glance,
+# spawn its OWN workspace (separate profile, never mixed):
+#   WAITING_ON_PROFILE=acme bin/waiting-on-cmux-board acme
+#
+# Keep the interactive fzf tuning TUI in its own workspace
+# (bin/waiting-on-cmux-pane), NOT boxed into a board column: fzf wants full
+# width + keyboard focus. The board and the 🎛 tuning pane stay in sync
+# automatically -- thresholds persist to tuning.toml, which every glance column
+# re-reads on its next refresh.
+#
+# Raw cmux primitives this wraps (riff on these for custom layouts):
+#   cmux new-workspace --name NAME --cwd ROOT --command "CMD1" --focus false   # -> workspace:N (pane 1)
+#   cmux new-split right --workspace W --surface PREV --focus false            # -> new surface:M (bare shell)
+#   cmux respawn-pane --workspace W --surface M --command "CMD2"               # run CMD in that pane
+#   cmux read-screen --workspace W --surface M --lines 20                      # observe (read-only)
+#   cmux close-workspace --workspace W                                         # tear down the board
+#
+# WHY WAITING_ON_PYTHON is injected: `respawn-pane` launches its command in a
+# STRIPPED environment without the login-shell PATH, so `python3` resolves to
+# the system 3.9 and bin/waiting-on bails ("Python 3.11+ required"). This
+# script runs in your login shell, resolves the real interpreter ONCE, and
+# passes it explicitly, so every pane is PATH-independent. (`env VAR=val ...`
+# is used throughout so the pane command is valid under fish.)
+set -uo pipefail
+
+CMUX="${CMUX:-/Applications/cmux.app/Contents/Resources/bin/cmux}"
+# Repo root: normally the parent of bin/, overridable for testing/relocation.
+ROOT="${WAITING_ON_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+PROFILE="${WAITING_ON_PROFILE:-bare}"
+INTERVAL="${TW_BOARD_INTERVAL:-180}"
+WIDTH="${TW_BOARD_WIDTH:-60}"
+
+# Domains: positional args, else the bare trio.
+DOMAINS=("$@")
+if [[ ${#DOMAINS[@]} -eq 0 ]]; then
+  DOMAINS=(personal work clients)
+fi
+
+# cmux socket password from Keychain if the caller has not exported it.
+if [[ -z "${CMUX_SOCKET_PASSWORD:-}" ]]; then
+  CMUX_SOCKET_PASSWORD="$(security find-generic-password -s cmux-socket -w 2>/dev/null || true)"
+  export CMUX_SOCKET_PASSWORD
+fi
+
+# Resolve a Python 3.11+ interpreter from THIS shell's good PATH, so respawned
+# panes do not depend on their own (stripped) PATH. Matches bin/waiting-on's
+# own preference order.
+TW_PY=""
+for p in python3.14 python3.13 python3.12 python3.11; do
+  if TW_PY="$(command -v "$p" 2>/dev/null)"; then break; fi
+done
+: "${TW_PY:=$(command -v python3 || true)}"
+
+watch_cmd() {  # $1 = domain -> the fish-safe pane command
+  printf 'env WAITING_ON_PROFILE=%s WAITING_ON_PYTHON=%s bin/waiting-on-watch %s --domain %s --width %s' \
+    "$PROFILE" "$TW_PY" "$INTERVAL" "$1" "$WIDTH"
+}
+
+# Pane 1: workspace + first domain.
+first="${DOMAINS[0]}"
+out="$("$CMUX" new-workspace --name "📊 waiting-on board" --cwd "$ROOT" \
+  --command "$(watch_cmd "$first")" --focus false)"
+WS="$(printf '%s' "$out" | grep -oE 'workspace:[0-9]+' | head -1)"
+if [[ -z "$WS" ]]; then
+  echo "waiting-on-cmux-board: failed to create workspace: $out" >&2
+  exit 1
+fi
+echo "board $WS  ·  col1 $first"
+
+# Track the rightmost surface so each split adds a clean left-to-right column.
+prev="$("$CMUX" tree --workspace "$WS" | grep -oE 'surface:[0-9]+' | head -1)"
+
+# Panes 2..N: split right off the previous column, then respawn with its watch.
+i=1
+for d in "${DOMAINS[@]:1}"; do
+  i=$((i + 1))
+  s="$("$CMUX" new-split right --workspace "$WS" --surface "$prev" --focus false)"
+  surf="$(printf '%s' "$s" | grep -oE 'surface:[0-9]+' | head -1)"
+  if [[ -z "$surf" ]]; then
+    echo "waiting-on-cmux-board: split failed for $d: $s" >&2
+    continue
+  fi
+  "$CMUX" respawn-pane --workspace "$WS" --surface "$surf" --command "$(watch_cmd "$d")" >/dev/null
+  echo "        $surf  ·  col$i $d"
+  prev="$surf"
+done
+
+echo "board up. tear down with:  $CMUX close-workspace --workspace $WS"

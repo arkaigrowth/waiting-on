@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "waiting-on"
+version = "0.1.0"
+description = "Local-first, tenant-separated open-loops ledger for agentic workflows."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Alex Kamysz" }]
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.13.0"]
+parquet = ["pyarrow>=15.0.0"]
+
+[project.scripts]
+waiting-on = "waiting_on.cli:main"
+waiting-on-mcp = "waiting_on.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.waiting-on]
+default_state_dir = "~/.local/state/waiting-on"
+default_config_path = "~/.config/waiting-on/config.toml"

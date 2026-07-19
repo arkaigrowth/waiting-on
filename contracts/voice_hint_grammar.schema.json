@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/contracts/voice_hint_grammar.schema.json",
+  "title": "voice queue shared hint/rule grammar",
+  "description": "v0 draft grammar. ONE shared VOCABULARY for two separate executors: a voice queue tool's approval-hint parser and waiting-on's open-loops filter-rule parser. They share field names + enums, NEVER code paths or privileges: the approval path stays its own allowlisted, id-bound, authed executor; the filter-rule path only changes what a read-only ledger view shows.",
+  "type": "object",
+  "properties": {
+    "version": { "const": "0" },
+    "voice_approval_hint": { "$ref": "#/$defs/voice_approval_hint" },
+    "waiting_on_filter_rule": { "$ref": "#/$defs/waiting_on_filter_rule" }
+  },
+  "required": ["version"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "engine": {
+      "description": "Transcription engine selector (voice queue ApprovalDecision bound).",
+      "enum": ["balanced", "whisperx", "scribe", "auto"]
+    },
+    "speakers": {
+      "description": "Expected speaker count (AUTOMATION-DESIGN Z3).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "category": {
+      "description": "Free text. Normalizes to one of the category folders; anything unrecognized is label-only and routes to Other/. The concrete folder enum is owned by the voice queue tool and filled in on adoption.",
+      "type": "string"
+    },
+    "note": {
+      "description": "Free-text human note, persisted VERBATIM as a fact. Interpretation is recomputed downstream; the raw text is never mutated.",
+      "type": "string"
+    },
+
+    "voice_approval_hint": {
+      "description": "The voice queue tool's per-item approval steer. All fields optional; an omitted field means 'no steer'. Explicit CLI flags always beat any LLM parse of `note`.",
+      "type": "object",
+      "properties": {
+        "engine": { "$ref": "#/$defs/engine" },
+        "speakers": { "$ref": "#/$defs/speakers" },
+        "names": {
+          "description": "Known speaker names.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "category": { "$ref": "#/$defs/category" },
+        "allow_large": {
+          "description": "Permit processing an oversize recording.",
+          "type": "boolean"
+        },
+        "note": { "$ref": "#/$defs/note" }
+      },
+      "additionalProperties": false
+    },
+
+    "waiting_on_filter_rule": {
+      "description": "A waiting-on open-loops view filter. Applied at view time; reversible. NEVER resolves a real loop (that stays a human action) - it only changes what the pane shows. Persisted append-only with its source utterance.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable rule id (content hash or slug).",
+          "type": "string"
+        },
+        "action": {
+          "description": "hide = drop matching lines from the view; show = force-include; pin = keep at top.",
+          "enum": ["hide", "show", "pin"]
+        },
+        "match": {
+          "description": "Which lines this rule applies to. All present keys must match (AND).",
+          "type": "object",
+          "properties": {
+            "domain": { "type": "string" },
+            "channel": {
+              "description": "email | agent | voice | ...",
+              "type": "string"
+            },
+            "sender_regex": { "type": "string" },
+            "title_regex": { "type": "string" },
+            "older_than_days": { "type": "number", "minimum": 0 },
+            "state": { "$ref": "#/$defs/line_state" },
+            "ball": { "enum": ["me", "them", "none"] }
+          },
+          "additionalProperties": false
+        },
+        "note": { "$ref": "#/$defs/note" },
+        "source_utterance": {
+          "description": "The raw natural-language request that produced this rule, persisted verbatim (parse recomputed downstream).",
+          "type": "string"
+        },
+        "disabled": {
+          "description": "Sticky-but-reversible off switch (append a rule with disabled=true rather than deleting).",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": ["id", "action", "match"],
+      "additionalProperties": false
+    },
+
+    "line_state": {
+      "enum": ["waiting_on_me", "waiting_on_them", "resolved", "ignored", "no_action"]
+    }
+  }
+}

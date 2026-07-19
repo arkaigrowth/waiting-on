@@ -1,0 +1,105 @@
+{
+  "threads": [
+    {
+      "account": "alex@example.com",
+      "threadId": "thread-inbound-ask",
+      "messages": [
+        {
+          "id": "m1",
+          "from": "Jordan <jordan@example.com>",
+          "to": "Alex <alex@example.com>",
+          "subject": "Budget review",
+          "date": "2026-05-10T10:00:00Z",
+          "snippet": "Could you review the budget and let me know if this works?"
+        }
+      ]
+    },
+    {
+      "account": "alex@example.com",
+      "threadId": "thread-outbound-ask",
+      "messages": [
+        {
+          "id": "m2",
+          "from": "Alex <alex@example.com>",
+          "to": "Taylor <taylor@example.com>",
+          "subject": "Contract",
+          "date": "2026-05-10T11:00:00Z",
+          "snippet": "Can you send me the signed contract when you can?"
+        }
+      ]
+    },
+    {
+      "account": "alex@example.com",
+      "threadId": "thread-resolved",
+      "messages": [
+        {
+          "id": "m3",
+          "from": "Alex <alex@example.com>",
+          "to": "Riley <riley@example.com>",
+          "subject": "Access",
+          "date": "2026-05-10T12:00:00Z",
+          "snippet": "Could you confirm access?"
+        },
+        {
+          "id": "m4",
+          "from": "Riley <riley@example.com>",
+          "to": "Alex <alex@example.com>",
+          "subject": "Re: Access",
+          "date": "2026-05-10T13:00:00Z",
+          "snippet": "All set, access is resolved."
+        }
+      ]
+    },
+    {
+      "account": "alex@example.com",
+      "threadId": "thread-newsletter",
+      "messages": [
+        {
+          "id": "m5",
+          "from": "News <newsletter@example.com>",
+          "to": "Alex <alex@example.com>",
+          "subject": "Weekly updates",
+          "date": "2026-05-10T14:00:00Z",
+          "labels": ["CATEGORY_PROMOTIONS"],
+          "snippet": "Please read our latest updates."
+        }
+      ]
+    },
+    {
+      "account": "alex@example.com",
+      "threadId": "thread-image",
+      "messages": [
+        {
+          "id": "m6",
+          "from": "Casey <casey@example.com>",
+          "to": "Alex <alex@example.com>",
+          "subject": "Screenshot",
+          "date": "2026-05-10T15:00:00Z",
+          "snippet": "Can you review this screenshot?",
+          "attachments": [
+            {
+              "attachmentId": "att-1",
+              "filename": "screenshot.png",
+              "mimeType": "image/png",
+              "size": 12345
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "account": "work@example.com",
+      "threadId": "thread-inbound-ask",
+      "messages": [
+        {
+          "id": "m7",
+          "from": "Pat <pat@example.com>",
+          "to": "Work <work@example.com>",
+          "subject": "Same provider thread id, different account",
+          "date": "2026-05-10T16:00:00Z",
+          "snippet": "Do you approve this?"
+        }
+      ]
+    }
+  ]
+}

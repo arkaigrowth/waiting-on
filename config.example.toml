@@ -1,0 +1,54 @@
+# Copy to ~/.config/waiting-on/config.toml and edit.
+#
+# waiting-on is an open-loops ledger: it tracks who has the ball across
+# channels (email today, agent threads today, more later), scoped by domain.
+# Each domain gets its OWN SQLite database (a hard tenant wall), and a profile
+# decides which domains a given session may open.
+
+gmail_mcp_command = ["node", "/path/to/gmail-mcp-server/dist/index.js"]
+default_days = 30
+default_max_results = 100
+
+# waiting-on stores snippets only by default. Set false for a stricter ledger.
+store_body_snippets = true
+
+# IMPORTANT: default_profile must stay ABOVE any [[domains]]/[profiles] table.
+# In TOML, a bare key after an array-of-tables attaches to that table, not the top.
+default_profile = "bare"
+
+# --- Email identities (per account) --------------------------------------
+[[accounts]]
+account = "personal@example.com"
+identity_emails = ["personal@example.com"]
+aliases = ["personal"]
+
+[[accounts]]
+account = "work@example.com"
+identity_emails = ["work@example.com"]
+aliases = ["work"]
+
+# --- Domains (each maps to its own DB: ~/.local/state/waiting-on/domains/<name>.sqlite)
+# `accounts` route email; `agent_roots` are the Claude Code / Codex session
+# directories the agent-threads adapter reads for this domain (tenant boundary).
+[[domains]]
+name = "personal"
+accounts = ["personal@example.com"]
+agent_roots = ["~/.claude/projects"]
+
+[[domains]]
+name = "acme"
+accounts = ["work@example.com"]
+agent_roots = ["~/.claude-acme/projects"]
+
+# --- Profiles (which domains a session may open) --------------------------
+# Resolution: --profile flag -> WAITING_ON_PROFILE env -> default_profile
+# (set at the TOP of this file). A named-but-unknown profile is FAIL CLOSED
+# (no domains). With no profiles at all, every configured domain is allowed.
+
+# The bare ~/.claude account sees everything except acme.
+[profiles.bare]
+domains = ["personal"]
+
+# The ~/.claude-acme account sees only acme.
+[profiles.acme]
+domains = ["acme"]

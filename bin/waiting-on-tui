@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Live-tuning open-loops TUI (fzf), matching the work voice-triage conventions.
+#
+# The list is `waiting-on loops --waiting` (open loops, both balls); keybinds
+# bump the view-time dials (persisted to tuning.toml, hot-read) and reload
+# instantly - no re-scan. The header is line 1 of the same output
+# (--header-lines=1), so each keypress costs exactly ONE process.
+#
+# Search is EXACT substring (not fuzzy) so slicing is deterministic. Press ?
+# inside the TUI for the colored cheatsheet.
+#
+# Honors WAITING_ON_PROFILE for the tenant profile.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TW="$ROOT/waiting-on"
+
+# fzf executes binds with $SHELL -c; pin to bash so binds never depend on the
+# user's login shell (fish rejects bash-isms).
+export SHELL=/bin/bash
+
+if ! command -v fzf >/dev/null 2>&1; then
+  echo "waiting-on-tui: fzf is required (brew install fzf)." >&2
+  exit 1
+fi
+
+# Default: ALL open loops (● on you + ○ on them). Optional arg narrows the ball.
+BALL="${1:-}"                      # optional: me | them
+BALL_ARG="--waiting"
+if [[ -n "$BALL" ]]; then
+  BALL_ARG="--ball $BALL"
+fi
+LIST="\"\$TW\" loops --tui --with-header $BALL_ARG"
+
+# Colored cheatsheet (ANSI renders in the fzf preview pane).
+O=$'\033[38;5;209m'   # orange (on you)
+B=$'\033[38;5;110m'   # blue (on them)
+Y=$'\033[33m'         # yellow (keys)
+G=$'\033[32m'         # green
+D=$'\033[2m'          # dim
+BLD=$'\033[1m'
+R=$'\033[0m'
+HELP="${BLD}WAITING-ON - CHEATSHEET${R}
+
+  ${Y}WHAT YOU ARE LOOKING AT${R}
+    Every row is one open loop.  ${O}● orange = the ball is YOURS${R}
+    ${B}○ blue = you are waiting on someone else${R}
+    Each loop has a ${BLD}DOMAIN${R} ${D}(whose world: personal, work, clients)${R}
+    and a ${BLD}CHANNEL${R} ${D}(what kind: email, agent, voice)${R}.
+    The gray tag shows both:  ${D}domain/channel${R}
+
+  ${Y}SLICING${R} ${D}(type to filter - exact match; the slash picks the side)${R}
+    ${G}clients/${R}        one domain, all channels
+    ${G}/email${R}        one channel, all domains
+    ${G}work/email${R}   exactly that combo
+    ${Y}^A${R}            show all (clear the filter)
+    ${D}(any other text searches titles and senders)${R}
+
+  ${Y}THE TWO DIALS${R} ${D}(think: idle = sensitivity, age = lookback)${R}
+    ${Y}] [${R}  idle-hours  ±1   ${D}how long BLOCKED before it counts${R}
+                            ${D}higher = stricter = ${R}${BLD}fewer${R}${D} loops${R}
+    ${Y}} {${R}  max-age-days ±1  ${D}how far BACK to look${R}
+                            ${D}higher = wider net = ${R}${BLD}more${R}${D} loops${R}
+    ${Y}( )${R}  idle ±6h         ${Y}< >${R}  age ±7d   ${D}(big steps)${R}
+    ${D}exact values: ${R}tw tune --idle-hours 2 --max-age-days 14
+
+  ${Y}ACTIONS${R}
+    ${Y}⏎${R}    open the selected loop ${D}(q exits)${R}
+    ${Y}^E${R}   draft an email reply ${D}(email only; NEVER sends)${R}
+    ${Y}^R${R}   re-scan agent threads + voice queue
+    ${Y}^P${R}   toggle the detail preview panel
+    ${Y}?${R}    this help  ${D}·  Esc closes it${R}
+
+  ${D}Dials persist to tuning.toml - every pane follows.${R}"
+
+# shellcheck disable=SC2016
+eval "$LIST" \
+  | fzf --ansi --exact --delimiter='\t' --with-nth='2..' \
+      --layout=reverse --info=inline --cycle \
+      --header-lines=1 \
+      --prompt='loops ❯ ' \
+      --preview='"$TW" show {1} --brief 2>/dev/null' \
+      --preview-window='down,45%,wrap,hidden' \
+      --bind "?:show-preview+preview(printf '%s\n' \"$HELP\")" \
+      --bind "esc:hide-preview" \
+      --bind "ctrl-p:toggle-preview" \
+      --bind "ctrl-a:clear-query" \
+      --bind "]:reload($LIST --idle-delta 1)" \
+      --bind "[:reload($LIST --idle-delta -1)" \
+      --bind "}:reload($LIST --age-delta 1)" \
+      --bind "{:reload($LIST --age-delta -1)" \
+      --bind ")":"reload($LIST --idle-delta 6)" \
+      --bind "(":"reload($LIST --idle-delta -6)" \
+      --bind ">":"reload($LIST --age-delta 7)" \
+      --bind "<":"reload($LIST --age-delta -7)" \
+      --bind "ctrl-r:execute(\"\$TW\" refresh-agents >/dev/null 2>&1; \"\$TW\" refresh-voice >/dev/null 2>&1)+reload($LIST)" \
+      --bind "enter:execute(\"\$TW\" show {1} --brief 2>/dev/null | less -R)" \
+      --bind "ctrl-e:execute(\"\$TW\" draft {1} 2>/dev/null | less -R)"

@@ -1,0 +1,27 @@
+{"timestamp":"2026-06-30T08:15:00.000000Z","item_id":"a1b2c3d4e5f6","event_type":"enqueued","data":{"detected_at":"2026-06-30T08:15:00Z","file_name":"20260630 081500-AAAA1111.m4a","duration_seconds":42.5,"source":"voice_memos","private":false}}
+{"timestamp":"2026-07-01T09:20:00.000000Z","item_id":"b2c3d4e5f6a7","event_type":"enqueued","data":{"detected_at":"2026-07-01T09:20:00Z","file_name":"20260701 092000-BBBB2222.m4a","duration_seconds":118.0,"source":"voice_memos","private":false}}
+{"timestamp":"2026-07-02T10:05:00.000000Z","item_id":"c3d4e5f6a7b8","event_type":"enqueued","data":{"detected_at":"2026-07-02T10:05:00Z","file_name":"20260702 100500-CCCC3333.m4a","duration_seconds":301.2,"source":"transcribex","private":false}}
+{"timestamp":"2026-07-03T11:00:00.000000Z","item_id":"d4e5f6a7b8c9","event_type":"enqueued","data":{"detected_at":"2026-07-03T11:00:00Z","file_name":"secret-therapy-session.m4a","duration_seconds":1800.0,"source":"voice_memos","private":true}}
+{"timestamp":"2026-07-04T12:30:00.000000Z","item_id":"e5f6a7b8c9d0","event_type":"enqueued","data":{"detected_at":"2026-07-04T12:30:00Z","file_name":"20260704 123000-EEEE5555.m4a","duration_seconds":88.0,"source":"voice_memos","private":false}}
+{"timestamp":"2026-07-04T13:00:00.000000Z","item_id":"e5f6a7b8c9d0","event_type":"approved","data":{"decided_at":"2026-07-04T13:00:00Z","engine":"balanced","speakers":2,"names":"Alex, Sam","category":"Meetings","allow_large":false,"hint":""}}
+{"timestamp":"2026-07-04T13:02:00.000000Z","item_id":"e5f6a7b8c9d0","event_type":"processing_started","data":{}}
+{"timestamp":"2026-07-05T14:10:00.000000Z","item_id":"f6a7b8c9d0e1","event_type":"enqueued","data":{"detected_at":"2026-07-05T14:10:00Z","file_name":"20260705 141000-FFFF6666.m4a","duration_seconds":55.0,"source":"voice_memos","private":false}}
+{"timestamp":"2026-07-05T14:20:00.000000Z","item_id":"f6a7b8c9d0e1","event_type":"approved","data":{"decided_at":"2026-07-05T14:20:00Z","engine":"auto","speakers":1,"names":"","category":"Voice Memos","allow_large":false,"hint":""}}
+{"timestamp":"2026-07-05T14:35:00.000000Z","item_id":"f6a7b8c9d0e1","event_type":"completed","data":{}}
+{"timestamp":"2026-07-06T15:00:00.000000Z","item_id":"a7b8c9d0e1f2","event_type":"enqueued","data":{"detected_at":"2026-07-06T15:00:00Z","file_name":"20260706 150000-AAAA7777.m4a","duration_seconds":12.0,"source":"voice_memos","private":false}}
+{"timestamp":"2026-07-06T15:05:00.000000Z","item_id":"a7b8c9d0e1f2","event_type":"skipped","data":{"decided_at":"2026-07-06T15:05:00Z"}}
+{"timestamp":"2026-07-06T16:00:00.000000Z","item_id":"b8c9d0e1f2a3","event_type":"enqueued","data":{"detected_at":"2026-07-06T16:00:00Z","file_name":"20260706 160000-BBBB8888.m4a","duration_seconds":240.0,"source":"transcribex","private":false}}
+{"timestamp":"2026-07-06T16:10:00.000000Z","item_id":"b8c9d0e1f2a3","event_type":"approved","data":{"decided_at":"2026-07-06T16:10:00Z","engine":"whisperx","speakers":3,"names":"","category":"Meetings","allow_large":true,"hint":"noisy cafe"}}
+{"timestamp":"2026-07-06T16:12:00.000000Z","item_id":"b8c9d0e1f2a3","event_type":"processing_started","data":{}}
+{"timestamp":"2026-07-06T16:40:00.000000Z","item_id":"b8c9d0e1f2a3","event_type":"failed","data":{"error":"transcription engine exited non-zero after 3 retries (retry cap reached)"}}
+{"timestamp":"2026-07-06T17:00:00.000000Z","item_id":"c9d0e1f2a3b4","event_type":"enqueued","data":{"detected_at":"2026-07-06T17:00:00Z","file_name":"private-medical-note.m4a","duration_seconds":95.0,"source":"voice_memos","private":true}}
+{"timestamp":"2026-07-06T17:10:00.000000Z","item_id":"c9d0e1f2a3b4","event_type":"approved","data":{"decided_at":"2026-07-06T17:10:00Z","engine":"balanced","speakers":1,"names":"","category":"Voice Memos","allow_large":false,"hint":""}}
+{"timestamp":"2026-07-06T17:12:00.000000Z","item_id":"c9d0e1f2a3b4","event_type":"processing_started","data":{}}
+{"timestamp":"2026-07-06T17:30:00.000000Z","item_id":"c9d0e1f2a3b4","event_type":"failed","data":{"error":"ffmpeg failed to decode /Users/example/private-medical-note.m4a: unsupported codec"}}
+{"timestamp":"2026-07-06T18:00:00.000000Z","item_id":"d0e1f2a3b4c5","event_type":"enqueued","data":{"detected_at":"2026-07-06T18:00:00Z","file_name":"20260706 180000-DDDD0000.m4a","duration_seconds":60.0,"source":"voice_memos","private":false}}
+{"timestamp":"2026-07-06T18:05:00.000000Z","item_id":"d0e1f2a3b4c5","event_type":"approved","data":{"decided_at":"2026-07-06T18:05:00Z","engine":"balanced","speakers":2,"names":"","category":"Meetings","allow_large":false,"hint":""}}
+{"timestamp":"2026-07-06T18:10:00.000000Z","item_id":"d0e1f2a3b4c5","event_type":"failed","data":{"error":"diarization timeout"}}
+{"timestamp":"2026-07-06T18:40:00.000000Z","item_id":"d0e1f2a3b4c5","event_type":"reset_for_retry","data":{}}
+this line is not valid json and must be skipped without crashing the parser
+{"timestamp":"2026-07-06T19:00:00.000000Z","item_id":"e1f2a3b4c5d6","event_type":"enqueued","data":{"detected_at":"2026-07-06T19:00:00Z","file_name":"20260706 190000-EEEE1111.m4a","duration_seconds":33.0,"source":"voice_memos","private":false}}
+{"timestamp":"2026-07-06T19:05:00.000000Z","item_id":"e1f2a3b4c5d6","event_type":"quantum_reticulated","data":{"note":"unknown future event type; must be tolerated and ignored for state"}}

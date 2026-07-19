@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Spawn (or re-spawn) the dedicated waiting-on cmux pane: a standing workspace
+# running the live-tuning TUI, alongside your agent-overview + per-agent panes.
+#
+# Reproducible + reversible - just close the workspace to remove it. We deliberately
+# do NOT edit ~/.config/cmux/cmux.json: its `commands` schema is undocumented/untyped,
+# so a written entry can't be validated (verified 2026-07-08). This script is the
+# verifiable alternative.
+#
+# Requires the cmux CLI to be authenticated in your environment (the
+# cmux-orchestration setup: CMUX_SOCKET_PASSWORD from Keychain).
+#
+# Usage:
+#   bin/waiting-on-cmux-pane            # bare profile, loops on you
+#   WAITING_ON_PROFILE=acme bin/waiting-on-cmux-pane
+#   bin/waiting-on-cmux-pane them       # show loops waiting on them
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROFILE="${WAITING_ON_PROFILE:-bare}"
+BALL="${1:-}"    # default: all open loops (both ● and ○)
+NAME="${TW_PANE_NAME:-🎛 waiting-on}"
+
+if ! command -v cmux >/dev/null 2>&1; then
+  echo "waiting-on-cmux-pane: the cmux CLI is not on PATH." >&2
+  exit 1
+fi
+
+# `env VAR=val` (not a `VAR=val` prefix) so the --command is shell-agnostic:
+# in fish, `VAR=val cmd` is a syntax error.
+exec cmux new-workspace \
+  --name "$NAME" \
+  --cwd "$ROOT" \
+  --command "env WAITING_ON_PROFILE=$PROFILE bin/waiting-on-tui $BALL" \
+  --focus false

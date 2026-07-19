@@ -1,0 +1,61 @@
+{
+  "leads": [
+    {
+      "id": "lead:jane-realtor",
+      "name": "Jane Realtor",
+      "org": "Example Realty",
+      "channel": "email",
+      "contact": "",
+      "thread_ref": "123 Example Ave Apt 3 sublet",
+      "status": "waiting",
+      "ball": "them",
+      "notes": "Example Ave application"
+    },
+    {
+      "id": "lead:pat-broker",
+      "name": "Pat Broker",
+      "org": "Sample Brokerage",
+      "channel": "email",
+      "contact": "",
+      "thread_ref": "456 Sample St Unit 2E",
+      "status": "waiting",
+      "ball": "them",
+      "notes": "Sample St showing Sun/Mon"
+    },
+    {
+      "id": "lead:taylor-agent",
+      "name": "Taylor Agent",
+      "org": "Demo Homes",
+      "channel": "text",
+      "contact": "555-0103",
+      "thread_ref": "789 Demo Rd Unit 1S + 101 Test Ln Unit 2D",
+      "status": "open",
+      "ball": "us",
+      "notes": "Demo Rd and Test Ln showings"
+    },
+    {
+      "id": "lead:casey-roommate",
+      "name": "Casey Roommate",
+      "org": "Example Company",
+      "channel": "text",
+      "contact": "",
+      "thread_ref": "third-roommate example pipeline",
+      "status": "waiting",
+      "ball": "them",
+      "due": "2026-07-18",
+      "notes": "Third-roommate example pipeline"
+    },
+    {
+      "id": "lead:sample-delivery",
+      "name": "Sample delivery",
+      "org": "Example Carrier",
+      "channel": "phone",
+      "contact": "",
+      "thread_ref": "202 Example Blvd package",
+      "status": "open",
+      "ball": "us",
+      "due": "2026-07-12",
+      "notes": "Package follow-up"
+    }
+  ]
+}
